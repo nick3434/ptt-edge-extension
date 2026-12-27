@@ -1,0 +1,103 @@
+/* ===== PTT 增強工具樣式 ===== */
+
+:root {
+  --ptt-ext-img-max-vw: 80vw;
+}
+
+/* 推文樓層標記 */
+.ptt-ext-floor {
+  display: inline-block;
+  min-width: 3.1em;
+  margin-right: 0.25em;
+  color: #8a94a6;
+  font-size: 0.92em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+html.ptt-ext-hide-floor .ptt-ext-floor {
+  display: none;
+}
+
+/* 擴充功能自動開圖容器 */
+.ptt-ext-img-wrap {
+  margin: 0.6em 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.ptt-ext-img-wrap img,
+.ptt-ext-img-wrap video {
+  display: inline-block;
+  height: auto;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.ptt-ext-img-wrap .ptt-ext-img-caption {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #777;
+}
+
+/* 圖片顯示模式：統一套用到 PTT 原生 .richcontent 與擴充功能展開的圖片 */
+/* 模式 1: fit — 符合螢幕/內容區寬度 */
+html[data-ptt-img-mode="fit"] .richcontent,
+html[data-ptt-img-mode="fit"] .ptt-ext-img-wrap {
+  max-width: 100%;
+  overflow-x: visible;
+}
+
+html[data-ptt-img-mode="fit"] .richcontent img,
+html[data-ptt-img-mode="fit"] .ptt-ext-img-wrap img,
+html[data-ptt-img-mode="fit"] .ptt-ext-img-wrap video {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 模式 2: original — 原始大小 */
+html[data-ptt-img-mode="original"] .richcontent,
+html[data-ptt-img-mode="original"] .ptt-ext-img-wrap {
+  max-width: none;
+  overflow-x: auto;
+}
+
+html[data-ptt-img-mode="original"] .richcontent img,
+html[data-ptt-img-mode="original"] .ptt-ext-img-wrap img,
+html[data-ptt-img-mode="original"] .ptt-ext-img-wrap video {
+  width: auto;
+  max-width: none;
+  height: auto;
+}
+
+/* 模式 3: percent — 最大寬度為目前視窗的百分比 */
+html[data-ptt-img-mode="percent"] .richcontent,
+html[data-ptt-img-mode="percent"] .ptt-ext-img-wrap {
+  max-width: none;
+  overflow-x: visible;
+}
+
+html[data-ptt-img-mode="percent"] .richcontent img,
+html[data-ptt-img-mode="percent"] .ptt-ext-img-wrap img,
+html[data-ptt-img-mode="percent"] .ptt-ext-img-wrap video {
+  width: auto;
+  max-width: var(--ptt-ext-img-max-vw, 80vw);
+  height: auto;
+}
+
+/* 爆文按鈕微調 */
+.action-bar .btn-group-dir a.ptt-ext-hot-btn {
+  cursor: pointer;
+}
+
+.action-bar .btn-group-dir a.ptt-ext-hot-btn:hover {
+  background-color: #d9534f;
+  color: #fff;
+}
+
+.action-bar .btn-group-dir a.ptt-ext-hot-btn.selected {
+  background-color: #c9302c;
+  color: #fff;
+}

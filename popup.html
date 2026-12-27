@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PTT 增強工具設定</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="logo-badge">PTT</div>
+    <div>
+      <h1>PTT 增強工具</h1>
+      <p class="subtitle">僅於 www.ptt.cc/bbs/* 生效</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 自動開圖與尺寸設定 -->
+    <section class="card">
+      <div class="card-row">
+        <label class="section-title" for="autoImage">自動開圖</label>
+        <label class="switch">
+          <input type="checkbox" id="autoImage" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="imageOptions" class="sub-section">
+        <label class="field-label" for="imageMode">圖片顯示模式</label>
+        <select id="imageMode" class="select-input">
+          <option value="fit">符合螢幕寬度</option>
+          <option value="original">原始大小</option>
+          <option value="percent">最大寬度為目前視窗百分比</option>
+        </select>
+
+        <div id="percentControl" class="range-group hidden">
+          <div class="range-header">
+            <span class="field-label">最大寬度比例</span>
+            <span id="percentValue" class="badge">80%</span>
+          </div>
+          <input type="range" id="imageMaxWidthPct" min="10" max="100" step="5" value="80" />
+          <div class="range-ticks">
+            <span>10%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 字型設定 -->
+    <section class="card">
+      <label class="section-title" for="fontFamily">網頁字型</label>
+      <select id="fontFamily" class="select-input">
+        <option value="Microsoft JhengHei">微軟正黑體（預設）</option>
+        <option value="PMingLiU">新細明體</option>
+        <option value="DFKai-SB">標楷體</option>
+        <option value="Noto Sans TC">思源黑體 (Noto Sans TC)</option>
+        <option value="PingFang TC">蘋方體 (PingFang TC)</option>
+        <option value="Consolas">等寬字型 (Consolas / 細明體)</option>
+        <option value="original">PTT 原始字型</option>
+        <option value="custom">自訂系統字型...</option>
+      </select>
+
+      <div id="customFontGroup" class="sub-section hidden">
+        <label class="field-label" for="customFont">輸入字型名稱</label>
+        <input
+          type="text"
+          id="customFont"
+          class="text-input"
+          placeholder="例如：微軟雅黑、Noto Serif TC"
+        />
+      </div>
+    </section>
+
+    <!-- 推文樓層 -->
+    <section class="card">
+      <div class="card-row">
+        <div>
+          <label class="section-title" for="showFloor">推文顯示樓層</label>
+          <p class="hint">在每則推文左側顯示 1F、2F、3F...</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="showFloor" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="statusText" class="status">設定會自動儲存並即時套用</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
