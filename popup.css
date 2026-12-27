@@ -301,7 +301,7 @@ input[type="color"] {
 
 .btn-secondary {
   flex-shrink: 0;
-  padding: 7px 12px;
+  padding: 7px 10px;
   background: #242c3f;
   color: #dce4f2;
   border: 1px solid #38445f;
@@ -311,9 +311,22 @@ input[type="color"] {
   cursor: pointer;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover,
+.btn-reset-sm:hover {
   background: #2e3850;
   color: #ffffff;
+}
+
+.btn-reset-sm {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  background: #242c3f;
+  color: #dce4f2;
+  border: 1px solid #38445f;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
 }
 
 .footer {

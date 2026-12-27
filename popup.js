@@ -43,11 +43,13 @@
     authorColor: document.getElementById("authorColor"),
     authorColorText: document.getElementById("authorColorText"),
     authorColorPreview: document.getElementById("authorColorPreview"),
+    resetAuthorColor: document.getElementById("resetAuthorColor"),
     sameUserHighlight: document.getElementById("sameUserHighlight"),
     sameUserOptions: document.getElementById("sameUserOptions"),
     sameUserStyle: document.getElementById("sameUserStyle"),
     sameUserColor: document.getElementById("sameUserColor"),
     sameUserColorText: document.getElementById("sameUserColorText"),
+    resetSameUserColor: document.getElementById("resetSameUserColor"),
     sameUserOpacityGroup: document.getElementById("sameUserOpacityGroup"),
     sameUserOpacity: document.getElementById("sameUserOpacity"),
     sameUserOpacityValue: document.getElementById("sameUserOpacityValue"),
@@ -56,6 +58,7 @@
     pushHoverOptions: document.getElementById("pushHoverOptions"),
     pushHoverColor: document.getElementById("pushHoverColor"),
     pushHoverColorText: document.getElementById("pushHoverColorText"),
+    resetPushHoverColor: document.getElementById("resetPushHoverColor"),
     pushHoverOpacity: document.getElementById("pushHoverOpacity"),
     pushHoverOpacityValue: document.getElementById("pushHoverOpacityValue"),
     pushHoverPreview: document.getElementById("pushHoverPreview"),
@@ -343,6 +346,12 @@
     saveSettings(false);
   });
 
+  els.resetAuthorColor.addEventListener("click", () => {
+    els.authorColor.value = DEFAULT_SETTINGS.authorColor;
+    updateVisibility();
+    saveSettings();
+  });
+
   els.sameUserHighlight.addEventListener("change", () => {
     updateVisibility();
     saveSettings();
@@ -363,6 +372,14 @@
     saveSettings(false);
   });
 
+  els.resetSameUserColor.addEventListener("click", () => {
+    els.sameUserStyle.value = DEFAULT_SETTINGS.sameUserStyle;
+    els.sameUserColor.value = DEFAULT_SETTINGS.sameUserColor;
+    els.sameUserOpacity.value = DEFAULT_SETTINGS.sameUserOpacity;
+    updateVisibility();
+    saveSettings();
+  });
+
   els.pushHoverHighlight.addEventListener("change", () => {
     updateVisibility();
     saveSettings();
@@ -376,5 +393,12 @@
   els.pushHoverOpacity.addEventListener("input", () => {
     updateVisibility();
     saveSettings(false);
+  });
+
+  els.resetPushHoverColor.addEventListener("click", () => {
+    els.pushHoverColor.value = DEFAULT_SETTINGS.pushHoverColor;
+    els.pushHoverOpacity.value = DEFAULT_SETTINGS.pushHoverOpacity;
+    updateVisibility();
+    saveSettings();
   });
 })();
