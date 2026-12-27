@@ -6,6 +6,7 @@
     imageMode: "percent",
     imageMaxWidthPct: 80,
     showFloor: true,
+    autoUpdatePush: true,
     pushHoverHighlight: true,
     pushHoverColor: "#ffd54f",
     pushHoverOpacity: 20,
@@ -24,6 +25,7 @@
     customFontGroup: document.getElementById("customFontGroup"),
     customFont: document.getElementById("customFont"),
     showFloor: document.getElementById("showFloor"),
+    autoUpdatePush: document.getElementById("autoUpdatePush"),
     pushHoverHighlight: document.getElementById("pushHoverHighlight"),
     pushHoverOptions: document.getElementById("pushHoverOptions"),
     pushHoverColor: document.getElementById("pushHoverColor"),
@@ -74,6 +76,7 @@
       imageMode: els.imageMode.value,
       imageMaxWidthPct: Number(els.imageMaxWidthPct.value),
       showFloor: els.showFloor.checked,
+      autoUpdatePush: els.autoUpdatePush.checked,
       pushHoverHighlight: els.pushHoverHighlight.checked,
       pushHoverColor: els.pushHoverColor.value,
       pushHoverOpacity: Number(els.pushHoverOpacity.value),
@@ -92,6 +95,7 @@
     els.fontFamily.value = items.fontFamily || "Microsoft JhengHei";
     els.customFont.value = items.customFont || "";
     els.showFloor.checked = Boolean(items.showFloor);
+    els.autoUpdatePush.checked = Boolean(items.autoUpdatePush);
     els.pushHoverHighlight.checked = Boolean(items.pushHoverHighlight);
     els.pushHoverColor.value = items.pushHoverColor || "#ffd54f";
     els.pushHoverOpacity.value = items.pushHoverOpacity || 20;
@@ -123,6 +127,10 @@
   });
 
   els.showFloor.addEventListener("change", () => {
+    saveSettings();
+  });
+
+  els.autoUpdatePush.addEventListener("change", () => {
     saveSettings();
   });
 

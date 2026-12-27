@@ -6,6 +6,7 @@
     imageMode: "percent", // "fit" | "original" | "percent"
     imageMaxWidthPct: 80,
     showFloor: true,
+    autoUpdatePush: true,
     pushHoverHighlight: true,
     pushHoverColor: "#ffd54f",
     pushHoverOpacity: 20,
@@ -27,6 +28,8 @@
 
   let currentSettings = { ...DEFAULT_SETTINGS };
   let fontStyleEl = null;
+  let autoUpdateInitialized = false;
+  let mainContentObserverStarted = false;
 
   // ===== 1. 字型設定 =====
   function applyFont(settings) {
@@ -404,6 +407,96 @@
     root.style.setProperty("--ptt-ext-push-hover-bg", rgba);
   }
 
+  // ===== 4.6 預設自動開啟「推文自動更新」 =====
+  function initAutoUpdatePush(settings) {
+    if (autoUpdateInitialized || !settings.autoUpdatePush) return;
+    const pollingEl = document.getElementById("article-polling");
+    if (!pollingEl) return;
+    autoUpdateInitialized = true;
+
+    let attempts = 0;
+    const MAX_ATTEMPTS = 5;
+
+    function tryEnablePolling() {
+      const text = (pollingEl.textContent || "").trim();
+      if (!text) return false;
+      if (text.includes("已關閉")) {
+        pollingEl.click();
+        return true;
+      }
+      // 已經是開啟或其他狀態
+      return true;
+    }
+
+    // 若 PTT 的 bbs.js 已完成初始化，嘗試點擊開啟；若尚未初始化則監聽變更
+    const observer = new MutationObserver(() => {
+      const text = (pollingEl.textContent || "").trim();
+      if (text.includes("已關閉")) {
+        // 稍微延遲確保 PTT 原生 click listener 已綁定完成
+        setTimeout(() => {
+          if ((pollingEl.textContent || "").includes("已關閉") && attempts < MAX_ATTEMPTS) {
+            attempts++;
+            pollingEl.click();
+          }
+          if (!(pollingEl.textContent || "").includes("已關閉") || attempts >= MAX_ATTEMPTS) {
+            observer.disconnect();
+          }
+        }, 80);
+      } else if (text) {
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(pollingEl, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+
+    // 若頁面載入時文字已經存在
+    if ((pollingEl.textContent || "").includes("已關閉")) {
+      setTimeout(() => {
+        if ((pollingEl.textContent || "").includes("已關閉")) {
+          attempts++;
+          tryEnablePolling();
+        }
+      }, 80);
+    }
+
+    // 最多觀察 8 秒避免長期佔用
+    setTimeout(() => observer.disconnect(), 8000);
+  }
+
+  // ===== 4.7 監聽推文自動更新後的新增推文，補上樓層與自動開圖 =====
+  function observeDynamicPushes() {
+    if (mainContentObserverStarted) return;
+    const mainContent = document.getElementById("main-content");
+    if (!mainContent) return;
+    mainContentObserverStarted = true;
+
+    const observer = new MutationObserver((mutations) => {
+      let hasNewPush = false;
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (
+            node.nodeType === Node.ELEMENT_NODE &&
+            (node.classList.contains("push") || node.querySelector?.(".push"))
+          ) {
+            hasNewPush = true;
+            break;
+          }
+        }
+        if (hasNewPush) break;
+      }
+      if (hasNewPush) {
+        addPushFloors();
+        processImages();
+      }
+    });
+
+    observer.observe(mainContent, { childList: true });
+  }
+
   // ===== 5. 看板文章列表新增「爆文」按鈕 =====
   function addHotArticlesButton() {
     const dirGroup = document.querySelector(".action-bar .btn-group.btn-group-dir");
@@ -446,6 +539,8 @@
     addPushFloors();
     processImages();
     addHotArticlesButton();
+    initAutoUpdatePush(currentSettings);
+    observeDynamicPushes();
   }
 
   if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync) {
