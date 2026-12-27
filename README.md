@@ -1,6 +1,6 @@
-# PTT 增強工具 (Edge 擴充功能)
+# PTT 增強工具 (Edge / Chrome 擴充功能)
 
-專為 PTT 網頁版（`https://www.ptt.cc/bbs/*`）設計的 Microsoft Edge（Manifest V3）擴充功能，提供自動開圖、推文樓層、推文懸停高亮、字型切換與看板「爆文」快捷搜尋等功能。
+專為 PTT 網頁版（`https://www.ptt.cc/bbs/*`）設計的 Chromium（Manifest V3）瀏覽器擴充功能，支援 **Microsoft Edge** 與 **Google Chrome**（及其他 Chromium 核心瀏覽器），提供自動開圖、推文樓層、推文懸停高亮、字型切換與看板「爆文」快捷搜尋等功能。
 
 ## 專案功能
 
@@ -37,21 +37,27 @@
 
 ---
 
-## 安裝方式（Microsoft Edge）
+## 安裝方式
 
-1. 下載或 clone 本專案至本機資料夾：
-   ```bash
-   git clone git@github.com:nick3434/ptt-edge-extension.git
-   ```
-2. 開啟 Microsoft Edge，在網址列輸入並前往：
-   ```text
-   edge://extensions/
-   ```
-3. 開啟頁面中的 **開發人員模式**（Developer mode）。
-4. 點擊 **載入解壓縮**（Load unpacked），選擇本專案資料夾（內含 `manifest.json` 的目錄）。
-5. 安裝完成後開啟任意 PTT 看板頁面（例如 `https://www.ptt.cc/bbs/MobileComm/index.html`）即可使用；點擊瀏覽器右上角擴充功能圖示即可隨時調整設定。
+先下載或 clone 本專案至本機資料夾：
 
-> 若之後拉取更新，回到 `edge://extensions/` 點擊此擴充功能的「重新載入」按鈕即可套用最新版。
+```bash
+git clone git@github.com:nick3434/ptt-edge-extension.git
+```
+
+### Microsoft Edge
+1. 在網址列輸入並前往：`edge://extensions/`
+2. 開啟頁面中的 **開發人員模式**（Developer mode）。
+3. 點擊 **載入解壓縮**（Load unpacked），選擇本專案資料夾（內含 `manifest.json` 的目錄）。
+
+### Google Chrome
+1. 在網址列輸入並前往：`chrome://extensions/`
+2. 開啟右上角的 **開發人員模式**（Developer mode）。
+3. 點擊左上角 **載入未封裝項目**（Load unpacked），選擇本專案資料夾（內含 `manifest.json` 的目錄）。
+
+### 開始使用
+- 安裝完成後開啟任意 PTT 看板頁面（例如 `https://www.ptt.cc/bbs/MobileComm/index.html`）即可使用；點擊瀏覽器右上角擴充功能圖示可隨時調整設定。
+- 若之後拉取更新，回到 `edge://extensions/` 或 `chrome://extensions/` 點擊此擴充功能的「重新載入」按鈕即可套用最新版。
 
 ---
 
