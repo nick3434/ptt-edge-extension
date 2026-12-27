@@ -126,6 +126,37 @@ html.ptt-ext-hide-floor .ptt-ext-floor {
   overflow-x: auto;
 }
 
+/* 熱鍵一鍵隱藏頁面上所有圖片（含 PTT 原生與擴充功能展開） */
+html.ptt-ext-images-hidden .richcontent,
+html.ptt-ext-images-hidden .ptt-ext-img-wrap {
+  display: none !important;
+}
+
+/* 熱鍵切換短暫提示 Toast */
+.ptt-ext-toast {
+  position: fixed;
+  right: 18px;
+  top: 56px;
+  z-index: 10000;
+  padding: 7px 14px;
+  background: rgba(20, 26, 38, 0.94);
+  color: #eef4ff;
+  border: 1px solid #3b9eff;
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.ptt-ext-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .ptt-ext-img-wrap img,
 .ptt-ext-img-wrap video {
   display: inline-block;

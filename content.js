@@ -5,6 +5,8 @@
     autoImage: true,
     imageMode: "percent", // "fit" | "original" | "percent"
     imageMaxWidthPct: 80,
+    toggleImagesHotkeyEnabled: true,
+    toggleImagesHotkey: "Alt+Q",
     showFloor: true,
     autoUpdatePush: true,
     highlightAuthor: true,
@@ -37,8 +39,11 @@
   let autoUpdateInitialized = false;
   let mainContentObserverStarted = false;
   let pushClickHandlerBound = false;
+  let imageHotkeyBound = false;
   let selectedPushUserId = null;
   let userHighlightBadgeEl = null;
+  let toastEl = null;
+  let toastTimer = null;
   let cachedAuthorId = undefined;
 
   // ===== 1. 字型設定 =====
@@ -371,6 +376,102 @@
     });
   }
 
+  // ===== 3.5 一鍵開啟／隱藏圖片熱鍵 =====
+  function showToast(message) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "ptt-ext-toast";
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 1500);
+  }
+
+  function formatHotkeyEvent(e) {
+    const code = e.code || "";
+    if (
+      [
+        "ControlLeft",
+        "ControlRight",
+        "ShiftLeft",
+        "ShiftRight",
+        "AltLeft",
+        "AltRight",
+        "MetaLeft",
+        "MetaRight",
+      ].includes(code) ||
+      ["Control", "Shift", "Alt", "Meta"].includes(e.key)
+    ) {
+      return null;
+    }
+
+    const parts = [];
+    if (e.ctrlKey) parts.push("Ctrl");
+    if (e.altKey) parts.push("Alt");
+    if (e.shiftKey) parts.push("Shift");
+    if (e.metaKey) parts.push("Meta");
+
+    let mainKey = "";
+    if (/^Key([A-Z])$/.test(code)) {
+      mainKey = code.slice(3);
+    } else if (/^Digit([0-9])$/.test(code)) {
+      mainKey = code.slice(5);
+    } else if (/^Numpad([0-9])$/.test(code)) {
+      mainKey = `Num${code.slice(6)}`;
+    } else if (/^F([1-9]|1[0-9]|2[0-4])$/.test(code)) {
+      mainKey = code;
+    } else if (code === "Space" || e.key === " ") {
+      mainKey = "Space";
+    } else if (e.key && e.key !== "Process" && e.key !== "Unidentified") {
+      mainKey = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    } else if (code) {
+      mainKey = code;
+    }
+
+    if (!mainKey) return null;
+    parts.push(mainKey);
+    return parts.join("+");
+  }
+
+  function bindToggleImagesHotkey() {
+    if (imageHotkeyBound) return;
+    imageHotkeyBound = true;
+
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (!currentSettings.toggleImagesHotkeyEnabled) return;
+        const targetHotkey = (currentSettings.toggleImagesHotkey || "").trim();
+        if (!targetHotkey) return;
+
+        // 在輸入框內打字時不觸發熱鍵
+        const active = document.activeElement;
+        if (
+          active &&
+          (active.tagName === "INPUT" ||
+            active.tagName === "TEXTAREA" ||
+            active.tagName === "SELECT" ||
+            active.isContentEditable)
+        ) {
+          return;
+        }
+
+        const pressed = formatHotkeyEvent(e);
+        if (!pressed || pressed.toLowerCase() !== targetHotkey.toLowerCase()) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        const hidden = document.documentElement.classList.toggle("ptt-ext-images-hidden");
+        showToast(hidden ? `已隱藏頁面圖片 (${targetHotkey})` : `已顯示頁面圖片 (${targetHotkey})`);
+      },
+      true
+    );
+  }
+
   // ===== 4. 推文樓層顯示 =====
   function addPushFloors() {
     const mainContent = document.getElementById("main-content");
@@ -693,19 +794,37 @@
     addPushFloors();
     markAuthorPushes();
     bindPushClickHighlight();
+    bindToggleImagesHotkey();
     processImages();
     addHotArticlesButton();
     initAutoUpdatePush(currentSettings);
     observeDynamicPushes();
   }
 
-  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync) {
-    chrome.storage.sync.get(DEFAULT_SETTINGS, (items) => {
-      applyAllSettings(items);
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    chrome.storage.local.get(null, (localItems) => {
+      if (chrome.runtime.lastError) {
+        applyAllSettings(DEFAULT_SETTINGS);
+        return;
+      }
+      if (localItems && Object.keys(localItems).length > 0) {
+        applyAllSettings({ ...DEFAULT_SETTINGS, ...localItems });
+      } else if (chrome.storage.sync) {
+        // 首次切換至 local 時，相容讀取既有 sync 設定
+        chrome.storage.sync.get(DEFAULT_SETTINGS, (syncItems) => {
+          const merged = chrome.runtime.lastError
+            ? { ...DEFAULT_SETTINGS }
+            : { ...DEFAULT_SETTINGS, ...syncItems };
+          chrome.storage.local.set(merged);
+          applyAllSettings(merged);
+        });
+      } else {
+        applyAllSettings(DEFAULT_SETTINGS);
+      }
     });
 
     chrome.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName !== "sync") return;
+      if (areaName !== "local") return;
       const updated = { ...currentSettings };
       for (const [key, { newValue }] of Object.entries(changes)) {
         updated[key] = newValue;

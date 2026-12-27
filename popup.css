@@ -279,6 +279,43 @@ input[type="color"] {
   color: #bb0;
 }
 
+.hotkey-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hotkey-input {
+  text-align: center;
+  font-family: Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.hotkey-input.recording {
+  border-color: #ffd54f;
+  color: #ffd54f;
+  background: #1b1f2b;
+}
+
+.btn-secondary {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  background: #242c3f;
+  color: #dce4f2;
+  border: 1px solid #38445f;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: #2e3850;
+  color: #ffffff;
+}
+
 .footer {
   padding: 8px 16px 12px;
   text-align: center;

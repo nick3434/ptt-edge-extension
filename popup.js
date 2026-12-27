@@ -5,6 +5,8 @@
     autoImage: true,
     imageMode: "percent",
     imageMaxWidthPct: 80,
+    toggleImagesHotkeyEnabled: true,
+    toggleImagesHotkey: "Alt+Q",
     showFloor: true,
     autoUpdatePush: true,
     highlightAuthor: true,
@@ -27,6 +29,10 @@
     percentControl: document.getElementById("percentControl"),
     imageMaxWidthPct: document.getElementById("imageMaxWidthPct"),
     percentValue: document.getElementById("percentValue"),
+    toggleImagesHotkeyEnabled: document.getElementById("toggleImagesHotkeyEnabled"),
+    toggleImagesHotkeyOptions: document.getElementById("toggleImagesHotkeyOptions"),
+    toggleImagesHotkey: document.getElementById("toggleImagesHotkey"),
+    resetImagesHotkey: document.getElementById("resetImagesHotkey"),
     fontFamily: document.getElementById("fontFamily"),
     customFontGroup: document.getElementById("customFontGroup"),
     customFont: document.getElementById("customFont"),
@@ -56,13 +62,14 @@
     statusText: document.getElementById("statusText"),
   };
 
-  let saveTimer = null;
+  let statusTimer = null;
+  let saveDebounceTimer = null;
 
   function showSavedStatus() {
     els.statusText.textContent = "已儲存並即時套用至 PTT 頁面";
     els.statusText.classList.add("saved");
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => {
       els.statusText.textContent = "設定會自動儲存並即時套用";
       els.statusText.classList.remove("saved");
     }, 1500);
@@ -80,6 +87,10 @@
   function updateVisibility() {
     els.imageOptions.classList.toggle("disabled-block", !els.autoImage.checked);
     els.percentControl.classList.toggle("hidden", els.imageMode.value !== "percent");
+    els.toggleImagesHotkeyOptions.classList.toggle(
+      "disabled-block",
+      !els.toggleImagesHotkeyEnabled.checked
+    );
     els.customFontGroup.classList.toggle("hidden", els.fontFamily.value !== "custom");
     els.pushHoverOptions.classList.toggle("disabled-block", !els.pushHoverHighlight.checked);
     els.authorColorOptions.classList.toggle("disabled-block", !els.highlightAuthor.checked);
@@ -113,11 +124,17 @@
     els.pushHoverPreview.style.backgroundColor = hexToRgba(color, opacity);
   }
 
-  function saveSettings() {
-    const settings = {
+  function getCurrentFormSettings() {
+    const hotkeyVal = els.toggleImagesHotkey.value.trim();
+    return {
       autoImage: els.autoImage.checked,
       imageMode: els.imageMode.value,
       imageMaxWidthPct: Number(els.imageMaxWidthPct.value),
+      toggleImagesHotkeyEnabled: els.toggleImagesHotkeyEnabled.checked,
+      toggleImagesHotkey:
+        hotkeyVal && hotkeyVal !== "請按下熱鍵..."
+          ? hotkeyVal
+          : previousHotkey || DEFAULT_SETTINGS.toggleImagesHotkey,
       showFloor: els.showFloor.checked,
       autoUpdatePush: els.autoUpdatePush.checked,
       highlightAuthor: els.highlightAuthor.checked,
@@ -132,15 +149,33 @@
       fontFamily: els.fontFamily.value,
       customFont: els.customFont.value.trim(),
     };
-    chrome.storage.sync.set(settings, showSavedStatus);
   }
 
-  // 載入已儲存設定
-  chrome.storage.sync.get(DEFAULT_SETTINGS, (items) => {
+  function saveSettings(immediate = true) {
+    clearTimeout(saveDebounceTimer);
+    const persist = () => {
+      const settings = getCurrentFormSettings();
+      chrome.storage.local.set(settings, () => {
+        if (!chrome.runtime.lastError) {
+          showSavedStatus();
+        }
+      });
+    };
+    if (immediate) {
+      persist();
+    } else {
+      saveDebounceTimer = setTimeout(persist, 150);
+    }
+  }
+
+  function applySettingsToForm(items) {
     els.autoImage.checked = Boolean(items.autoImage);
     els.imageMode.value = items.imageMode || "percent";
     els.imageMaxWidthPct.value = items.imageMaxWidthPct || 80;
     els.percentValue.textContent = `${els.imageMaxWidthPct.value}%`;
+    els.toggleImagesHotkeyEnabled.checked = Boolean(items.toggleImagesHotkeyEnabled);
+    els.toggleImagesHotkey.value = items.toggleImagesHotkey || DEFAULT_SETTINGS.toggleImagesHotkey;
+    previousHotkey = els.toggleImagesHotkey.value;
     els.fontFamily.value = items.fontFamily || "Microsoft JhengHei";
     els.customFont.value = items.customFont || "";
     els.showFloor.checked = Boolean(items.showFloor);
@@ -155,6 +190,26 @@
     els.pushHoverColor.value = items.pushHoverColor || "#ffd54f";
     els.pushHoverOpacity.value = items.pushHoverOpacity || 20;
     updateVisibility();
+  }
+
+  // 熱鍵錄製邏輯
+  let previousHotkey = DEFAULT_SETTINGS.toggleImagesHotkey;
+
+  // 載入已儲存設定（優先 local，首次升級相容讀取既有 sync 設定）
+  chrome.storage.local.get(null, (localItems) => {
+    if (!chrome.runtime.lastError && localItems && Object.keys(localItems).length > 0) {
+      applySettingsToForm({ ...DEFAULT_SETTINGS, ...localItems });
+    } else if (chrome.storage.sync) {
+      chrome.storage.sync.get(DEFAULT_SETTINGS, (syncItems) => {
+        const merged = chrome.runtime.lastError
+          ? { ...DEFAULT_SETTINGS }
+          : { ...DEFAULT_SETTINGS, ...syncItems };
+        chrome.storage.local.set(merged);
+        applySettingsToForm(merged);
+      });
+    } else {
+      applySettingsToForm(DEFAULT_SETTINGS);
+    }
   });
 
   els.autoImage.addEventListener("change", () => {
@@ -169,6 +224,95 @@
 
   els.imageMaxWidthPct.addEventListener("input", () => {
     els.percentValue.textContent = `${els.imageMaxWidthPct.value}%`;
+    saveSettings(false);
+  });
+
+  function formatHotkeyEvent(e) {
+    const code = e.code || "";
+    if (
+      [
+        "ControlLeft",
+        "ControlRight",
+        "ShiftLeft",
+        "ShiftRight",
+        "AltLeft",
+        "AltRight",
+        "MetaLeft",
+        "MetaRight",
+      ].includes(code) ||
+      ["Control", "Shift", "Alt", "Meta"].includes(e.key)
+    ) {
+      return null;
+    }
+
+    const parts = [];
+    if (e.ctrlKey) parts.push("Ctrl");
+    if (e.altKey) parts.push("Alt");
+    if (e.shiftKey) parts.push("Shift");
+    if (e.metaKey) parts.push("Meta");
+
+    let mainKey = "";
+    if (/^Key([A-Z])$/.test(code)) {
+      mainKey = code.slice(3);
+    } else if (/^Digit([0-9])$/.test(code)) {
+      mainKey = code.slice(5);
+    } else if (/^Numpad([0-9])$/.test(code)) {
+      mainKey = `Num${code.slice(6)}`;
+    } else if (/^F([1-9]|1[0-9]|2[0-4])$/.test(code)) {
+      mainKey = code;
+    } else if (code === "Space" || e.key === " ") {
+      mainKey = "Space";
+    } else if (e.key && e.key !== "Process" && e.key !== "Unidentified") {
+      mainKey = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    } else if (code) {
+      mainKey = code;
+    }
+
+    if (!mainKey) return null;
+    parts.push(mainKey);
+    return parts.join("+");
+  }
+
+  els.toggleImagesHotkeyEnabled.addEventListener("change", () => {
+    updateVisibility();
+    saveSettings();
+  });
+
+  els.toggleImagesHotkey.addEventListener("focus", () => {
+    previousHotkey = els.toggleImagesHotkey.value || DEFAULT_SETTINGS.toggleImagesHotkey;
+    els.toggleImagesHotkey.classList.add("recording");
+    els.toggleImagesHotkey.value = "請按下熱鍵...";
+  });
+
+  els.toggleImagesHotkey.addEventListener("blur", () => {
+    els.toggleImagesHotkey.classList.remove("recording");
+    if (els.toggleImagesHotkey.value === "請按下熱鍵...") {
+      els.toggleImagesHotkey.value = previousHotkey;
+    }
+  });
+
+  els.toggleImagesHotkey.addEventListener("keydown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (e.key === "Escape") {
+      els.toggleImagesHotkey.value = previousHotkey;
+      els.toggleImagesHotkey.blur();
+      return;
+    }
+
+    const combo = formatHotkeyEvent(e);
+    if (!combo) return;
+
+    previousHotkey = combo;
+    els.toggleImagesHotkey.value = combo;
+    els.toggleImagesHotkey.blur();
+    saveSettings();
+  });
+
+  els.resetImagesHotkey.addEventListener("click", () => {
+    previousHotkey = DEFAULT_SETTINGS.toggleImagesHotkey;
+    els.toggleImagesHotkey.value = DEFAULT_SETTINGS.toggleImagesHotkey;
     saveSettings();
   });
 
@@ -178,7 +322,7 @@
   });
 
   els.customFont.addEventListener("input", () => {
-    saveSettings();
+    saveSettings(false);
   });
 
   els.showFloor.addEventListener("change", () => {
@@ -196,7 +340,7 @@
 
   els.authorColor.addEventListener("input", () => {
     updateVisibility();
-    saveSettings();
+    saveSettings(false);
   });
 
   els.sameUserHighlight.addEventListener("change", () => {
@@ -211,12 +355,12 @@
 
   els.sameUserColor.addEventListener("input", () => {
     updateVisibility();
-    saveSettings();
+    saveSettings(false);
   });
 
   els.sameUserOpacity.addEventListener("input", () => {
     updateVisibility();
-    saveSettings();
+    saveSettings(false);
   });
 
   els.pushHoverHighlight.addEventListener("change", () => {
@@ -226,11 +370,11 @@
 
   els.pushHoverColor.addEventListener("input", () => {
     updateVisibility();
-    saveSettings();
+    saveSettings(false);
   });
 
   els.pushHoverOpacity.addEventListener("input", () => {
     updateVisibility();
-    saveSettings();
+    saveSettings(false);
   });
 })();

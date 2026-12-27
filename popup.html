@@ -49,6 +49,35 @@
       </div>
     </section>
 
+    <!-- 一鍵開關圖片熱鍵 -->
+    <section class="card">
+      <div class="card-row">
+        <div>
+          <label class="section-title" for="toggleImagesHotkeyEnabled">圖片顯示切換熱鍵</label>
+          <p class="hint">按熱鍵可一鍵開啟／隱藏頁面所有圖片</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleImagesHotkeyEnabled" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="toggleImagesHotkeyOptions" class="sub-section">
+        <label class="field-label" for="toggleImagesHotkey">設定熱鍵（點擊輸入框後按下按鍵組合）</label>
+        <div class="hotkey-row">
+          <input
+            type="text"
+            id="toggleImagesHotkey"
+            class="text-input hotkey-input"
+            readonly
+            value="Alt+Q"
+            placeholder="按下熱鍵..."
+          />
+          <button type="button" id="resetImagesHotkey" class="btn-secondary">重設</button>
+        </div>
+      </div>
+    </section>
+
     <!-- 字型設定 -->
     <section class="card">
       <label class="section-title" for="fontFamily">網頁字型</label>
