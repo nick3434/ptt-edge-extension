@@ -3,6 +3,7 @@
 :root {
   --ptt-ext-img-max-vw: 80vw;
   --ptt-ext-push-hover-bg: rgba(255, 213, 79, 0.2);
+  --ptt-ext-author-color: #4da6ff;
 }
 
 /* 修正切換字型後，文章上方「作者 / 標題 / 時間 / 看板」三行文字上下擠壓重疊問題 */
@@ -35,6 +36,11 @@ html.ptt-ext-push-hover #main-content .push {
 
 html.ptt-ext-push-hover #main-content .push:hover {
   background-color: var(--ptt-ext-push-hover-bg, rgba(255, 213, 79, 0.2)) !important;
+}
+
+/* 推文中文章作者 ID 標色 */
+html.ptt-ext-highlight-author #main-content .push .push-userid.ptt-ext-author-id {
+  color: var(--ptt-ext-author-color, #4da6ff) !important;
 }
 
 /* 推文樓層標記 */

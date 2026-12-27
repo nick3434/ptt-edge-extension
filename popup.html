@@ -102,6 +102,39 @@
       </div>
     </section>
 
+    <!-- 推文作者 ID 標色 -->
+    <section class="card">
+      <div class="card-row">
+        <div>
+          <label class="section-title" for="highlightAuthor">推文作者 ID 標色</label>
+          <p class="hint">在推文列表中以指定顏色標示文章作者 ID</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="highlightAuthor" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="authorColorOptions" class="sub-section">
+        <div class="color-row">
+          <label class="field-label" for="authorColor">作者 ID 顏色</label>
+          <div class="color-picker-wrap">
+            <input type="color" id="authorColor" value="#4da6ff" />
+            <span id="authorColorText" class="color-hex">#4DA6FF</span>
+          </div>
+        </div>
+
+        <div class="hover-preview-wrap">
+          <div class="hover-preview">
+            <span class="preview-floor">1F</span>
+            <span class="preview-tag">推</span>
+            <span id="authorColorPreview" class="preview-id">authorID</span>
+            <span class="preview-msg">: 原 PO 回覆顏色預覽</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 推文懸停高亮 -->
     <section class="card">
       <div class="card-row">

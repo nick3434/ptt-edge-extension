@@ -7,6 +7,8 @@
     imageMaxWidthPct: 80,
     showFloor: true,
     autoUpdatePush: true,
+    highlightAuthor: true,
+    authorColor: "#4da6ff",
     pushHoverHighlight: true,
     pushHoverColor: "#ffd54f",
     pushHoverOpacity: 20,
@@ -30,6 +32,7 @@
   let fontStyleEl = null;
   let autoUpdateInitialized = false;
   let mainContentObserverStarted = false;
+  let cachedAuthorId = undefined;
 
   // ===== 1. 字型設定 =====
   function applyFont(settings) {
@@ -407,6 +410,44 @@
     root.style.setProperty("--ptt-ext-push-hover-bg", rgba);
   }
 
+  // ===== 4.55 推文列表作者 ID 標色 =====
+  function getArticleAuthorId() {
+    if (cachedAuthorId !== undefined) return cachedAuthorId;
+    const metalines = document.querySelectorAll("#main-content .article-metaline");
+    for (const line of metalines) {
+      const tag = (line.querySelector(".article-meta-tag")?.textContent || "").trim();
+      if (tag === "作者") {
+        const val = (line.querySelector(".article-meta-value")?.textContent || "").trim();
+        const m = val.match(/^([A-Za-z0-9]+)/);
+        cachedAuthorId = m ? m[1].toLowerCase() : null;
+        return cachedAuthorId;
+      }
+    }
+    cachedAuthorId = null;
+    return null;
+  }
+
+  function markAuthorPushes() {
+    const authorId = getArticleAuthorId();
+    if (!authorId) return;
+    const userids = document.querySelectorAll("#main-content .push .push-userid");
+    userids.forEach((el) => {
+      if (el.dataset.pttExtAuthorChecked === "1") return;
+      el.dataset.pttExtAuthorChecked = "1";
+      const id = (el.textContent || "").trim().toLowerCase();
+      if (id === authorId) {
+        el.classList.add("ptt-ext-author-id");
+      }
+    });
+  }
+
+  function applyAuthorHighlight(settings) {
+    const root = document.documentElement;
+    root.classList.toggle("ptt-ext-highlight-author", Boolean(settings.highlightAuthor));
+    const color = (settings.authorColor || "#4da6ff").trim();
+    root.style.setProperty("--ptt-ext-author-color", color);
+  }
+
   // ===== 4.6 預設自動開啟「推文自動更新」 =====
   function initAutoUpdatePush(settings) {
     if (autoUpdateInitialized || !settings.autoUpdatePush) return;
@@ -490,6 +531,7 @@
       }
       if (hasNewPush) {
         addPushFloors();
+        markAuthorPushes();
         processImages();
       }
     });
@@ -536,7 +578,9 @@
     applyImageMode(currentSettings);
     applyFloorVisibility(currentSettings);
     applyPushHoverHighlight(currentSettings);
+    applyAuthorHighlight(currentSettings);
     addPushFloors();
+    markAuthorPushes();
     processImages();
     addHotArticlesButton();
     initAutoUpdatePush(currentSettings);
