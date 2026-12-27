@@ -5,6 +5,28 @@
   --ptt-ext-push-hover-bg: rgba(255, 213, 79, 0.2);
 }
 
+/* 修正切換字型後，文章上方「作者 / 標題 / 時間 / 看板」三行文字上下擠壓重疊問題 */
+#main-content .article-metaline,
+#main-content .article-metaline-right {
+  display: flex;
+  align-items: stretch;
+  line-height: 1.45 !important;
+  height: auto !important;
+}
+
+#main-content .article-metaline .article-meta-tag,
+#main-content .article-metaline-right .article-meta-tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  line-height: 1.45 !important;
+}
+
+#main-content .article-metaline .article-meta-value,
+#main-content .article-metaline-right .article-meta-value {
+  flex: 1 1 auto;
+  line-height: 1.45 !important;
+}
+
 /* 推文滑鼠懸停高亮 */
 html.ptt-ext-push-hover #main-content .push {
   transition: background-color 0.12s ease;
