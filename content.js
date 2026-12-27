@@ -69,6 +69,13 @@
       .b-ent {
         font-family: ${cssFont} !important;
       }
+
+      /* 切換非原始字型時放寬內文與推文行高，避免上下行文字與選取框重疊 */
+      #main-content,
+      .bbs-content,
+      #main-content .push {
+        line-height: 1.5 !important;
+      }
     `;
   }
 
