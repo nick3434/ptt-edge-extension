@@ -6,6 +6,9 @@
     imageMode: "fit",
     imageMaxWidthPct: 80,
     showFloor: true,
+    pushHoverHighlight: true,
+    pushHoverColor: "#ffd54f",
+    pushHoverOpacity: 20,
     fontFamily: "Microsoft JhengHei",
     customFont: "",
   };
@@ -21,6 +24,13 @@
     customFontGroup: document.getElementById("customFontGroup"),
     customFont: document.getElementById("customFont"),
     showFloor: document.getElementById("showFloor"),
+    pushHoverHighlight: document.getElementById("pushHoverHighlight"),
+    pushHoverOptions: document.getElementById("pushHoverOptions"),
+    pushHoverColor: document.getElementById("pushHoverColor"),
+    pushHoverColorText: document.getElementById("pushHoverColorText"),
+    pushHoverOpacity: document.getElementById("pushHoverOpacity"),
+    pushHoverOpacityValue: document.getElementById("pushHoverOpacityValue"),
+    pushHoverPreview: document.getElementById("pushHoverPreview"),
     statusText: document.getElementById("statusText"),
   };
 
@@ -36,10 +46,26 @@
     }, 1500);
   }
 
+  function hexToRgba(hex, opacityPct) {
+    const cleaned = (hex || "#ffd54f").replace("#", "").trim();
+    const num = parseInt(cleaned.padEnd(6, "0").slice(0, 6), 16);
+    const r = Number.isNaN(num) ? 255 : (num >> 16) & 255;
+    const g = Number.isNaN(num) ? 213 : (num >> 8) & 255;
+    const b = Number.isNaN(num) ? 79 : num & 255;
+    return `rgba(${r}, ${g}, ${b}, ${(Number(opacityPct) || 20) / 100})`;
+  }
+
   function updateVisibility() {
     els.imageOptions.classList.toggle("disabled-block", !els.autoImage.checked);
     els.percentControl.classList.toggle("hidden", els.imageMode.value !== "percent");
     els.customFontGroup.classList.toggle("hidden", els.fontFamily.value !== "custom");
+    els.pushHoverOptions.classList.toggle("disabled-block", !els.pushHoverHighlight.checked);
+
+    const color = els.pushHoverColor.value || "#ffd54f";
+    const opacity = Number(els.pushHoverOpacity.value) || 20;
+    els.pushHoverColorText.textContent = color.toUpperCase();
+    els.pushHoverOpacityValue.textContent = `${opacity}%`;
+    els.pushHoverPreview.style.backgroundColor = hexToRgba(color, opacity);
   }
 
   function saveSettings() {
@@ -48,6 +74,9 @@
       imageMode: els.imageMode.value,
       imageMaxWidthPct: Number(els.imageMaxWidthPct.value),
       showFloor: els.showFloor.checked,
+      pushHoverHighlight: els.pushHoverHighlight.checked,
+      pushHoverColor: els.pushHoverColor.value,
+      pushHoverOpacity: Number(els.pushHoverOpacity.value),
       fontFamily: els.fontFamily.value,
       customFont: els.customFont.value.trim(),
     };
@@ -63,6 +92,9 @@
     els.fontFamily.value = items.fontFamily || "Microsoft JhengHei";
     els.customFont.value = items.customFont || "";
     els.showFloor.checked = Boolean(items.showFloor);
+    els.pushHoverHighlight.checked = Boolean(items.pushHoverHighlight);
+    els.pushHoverColor.value = items.pushHoverColor || "#ffd54f";
+    els.pushHoverOpacity.value = items.pushHoverOpacity || 20;
     updateVisibility();
   });
 
@@ -91,6 +123,21 @@
   });
 
   els.showFloor.addEventListener("change", () => {
+    saveSettings();
+  });
+
+  els.pushHoverHighlight.addEventListener("change", () => {
+    updateVisibility();
+    saveSettings();
+  });
+
+  els.pushHoverColor.addEventListener("input", () => {
+    updateVisibility();
+    saveSettings();
+  });
+
+  els.pushHoverOpacity.addEventListener("input", () => {
+    updateVisibility();
     saveSettings();
   });
 })();

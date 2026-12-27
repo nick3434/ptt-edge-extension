@@ -6,6 +6,9 @@
     imageMode: "fit", // "fit" | "original" | "percent"
     imageMaxWidthPct: 80,
     showFloor: true,
+    pushHoverHighlight: true,
+    pushHoverColor: "#ffd54f",
+    pushHoverOpacity: 20,
     fontFamily: "Microsoft JhengHei",
     customFont: "",
   };
@@ -369,6 +372,31 @@
     document.documentElement.classList.toggle("ptt-ext-hide-floor", !settings.showFloor);
   }
 
+  // ===== 4.5 推文滑鼠懸停高亮 =====
+  function hexToRgba(hex, opacityPct) {
+    const cleaned = (hex || "#ffd54f").replace("#", "").trim();
+    const full =
+      cleaned.length === 3
+        ? cleaned
+            .split("")
+            .map((c) => c + c)
+            .join("")
+        : cleaned.padEnd(6, "0").slice(0, 6);
+    const num = parseInt(full, 16);
+    const r = Number.isNaN(num) ? 255 : (num >> 16) & 255;
+    const g = Number.isNaN(num) ? 213 : (num >> 8) & 255;
+    const b = Number.isNaN(num) ? 79 : num & 255;
+    const alpha = Math.min(100, Math.max(0, Number(opacityPct) || 20)) / 100;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function applyPushHoverHighlight(settings) {
+    const root = document.documentElement;
+    root.classList.toggle("ptt-ext-push-hover", Boolean(settings.pushHoverHighlight));
+    const rgba = hexToRgba(settings.pushHoverColor, settings.pushHoverOpacity);
+    root.style.setProperty("--ptt-ext-push-hover-bg", rgba);
+  }
+
   // ===== 5. 看板文章列表新增「爆文」按鈕 =====
   function addHotArticlesButton() {
     const dirGroup = document.querySelector(".action-bar .btn-group.btn-group-dir");
@@ -407,6 +435,7 @@
     applyFont(currentSettings);
     applyImageMode(currentSettings);
     applyFloorVisibility(currentSettings);
+    applyPushHoverHighlight(currentSettings);
     addPushFloors();
     processImages();
     addHotArticlesButton();

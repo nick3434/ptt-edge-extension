@@ -2,6 +2,17 @@
 
 :root {
   --ptt-ext-img-max-vw: 80vw;
+  --ptt-ext-push-hover-bg: rgba(255, 213, 79, 0.2);
+}
+
+/* 推文滑鼠懸停高亮 */
+html.ptt-ext-push-hover #main-content .push {
+  transition: background-color 0.12s ease;
+  border-radius: 3px;
+}
+
+html.ptt-ext-push-hover #main-content .push:hover {
+  background-color: var(--ptt-ext-push-hover-bg, rgba(255, 213, 79, 0.2)) !important;
 }
 
 /* 推文樓層標記 */

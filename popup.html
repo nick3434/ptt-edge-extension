@@ -87,6 +87,52 @@
         </label>
       </div>
     </section>
+
+    <!-- 推文懸停高亮 -->
+    <section class="card">
+      <div class="card-row">
+        <div>
+          <label class="section-title" for="pushHoverHighlight">推文懸停高亮</label>
+          <p class="hint">滑鼠移至下方推文時顯示高亮背景</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="pushHoverHighlight" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="pushHoverOptions" class="sub-section">
+        <div class="color-row">
+          <label class="field-label" for="pushHoverColor">高亮顏色</label>
+          <div class="color-picker-wrap">
+            <input type="color" id="pushHoverColor" value="#ffd54f" />
+            <span id="pushHoverColorText" class="color-hex">#FFD54F</span>
+          </div>
+        </div>
+
+        <div class="range-group">
+          <div class="range-header">
+            <span class="field-label">透明度（不透明度）</span>
+            <span id="pushHoverOpacityValue" class="badge">20%</span>
+          </div>
+          <input type="range" id="pushHoverOpacity" min="5" max="100" step="5" value="20" />
+          <div class="range-ticks">
+            <span>5%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <div class="hover-preview-wrap">
+          <div id="pushHoverPreview" class="hover-preview">
+            <span class="preview-floor">1F</span>
+            <span class="preview-tag">推</span>
+            <span class="preview-id">user</span>
+            <span class="preview-msg">: 滑鼠移過推文的高亮預覽</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
