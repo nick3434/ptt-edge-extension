@@ -66,6 +66,9 @@
     copySettingsBtn: document.getElementById("copySettingsBtn"),
     importFileBtn: document.getElementById("importFileBtn"),
     importSettingsFile: document.getElementById("importSettingsFile"),
+    fileImportBanner: document.getElementById("fileImportBanner"),
+    bannerSelectFileBtn: document.getElementById("bannerSelectFileBtn"),
+    bannerImportStatus: document.getElementById("bannerImportStatus"),
     togglePasteImportBtn: document.getElementById("togglePasteImportBtn"),
     pasteImportGroup: document.getElementById("pasteImportGroup"),
     importJsonText: document.getElementById("importJsonText"),
@@ -74,9 +77,14 @@
     statusText: document.getElementById("statusText"),
   };
 
-  const isFullPage = new URLSearchParams(window.location.search).get("full") === "1";
+  const urlParams = new URLSearchParams(window.location.search);
+  const isFullPage = urlParams.get("full") === "1";
+  const isImportMode = urlParams.get("import") === "1";
   if (isFullPage) {
     document.body.classList.add("full-page");
+  }
+  if (isImportMode && els.fileImportBanner) {
+    els.fileImportBanner.classList.remove("hidden");
   }
 
   let statusTimer = null;
@@ -498,6 +506,13 @@
     return merged;
   }
 
+  function setBannerStatus(message, type) {
+    if (!els.bannerImportStatus) return;
+    els.bannerImportStatus.textContent = message;
+    els.bannerImportStatus.classList.remove("saved", "error");
+    if (type) els.bannerImportStatus.classList.add(type);
+  }
+
   function importFromJsonString(jsonText) {
     try {
       const parsed = JSON.parse(jsonText);
@@ -505,29 +520,45 @@
       chrome.storage.local.set(sanitized, () => {
         if (chrome.runtime.lastError) {
           showStatusMessage("匯入儲存失敗，請重試", "error");
+          setBannerStatus("匯入儲存失敗，請重試", "error");
           return;
         }
         applySettingsToForm(sanitized);
         els.pasteImportGroup.classList.add("hidden");
         els.importJsonText.value = "";
         showStatusMessage("已成功匯入並套用所有設定！", "saved");
+        setBannerStatus("已成功匯入並套用所有設定！（已即時同步至 PTT 分頁）", "saved");
       });
     } catch (err) {
-      showStatusMessage(`匯入失敗：${err.message || "JSON 格式不正確"}`, "error");
+      const msg = `匯入失敗：${err.message || "JSON 格式不正確"}`;
+      showStatusMessage(msg, "error");
+      setBannerStatus(msg, "error");
     }
+  }
+
+  function readAndImportFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      importFromJsonString(String(reader.result || ""));
+    };
+    reader.onerror = () => {
+      showStatusMessage("讀取檔案失敗，請重試", "error");
+      setBannerStatus("讀取檔案失敗，請重試", "error");
+    };
+    reader.readAsText(file, "utf-8");
   }
 
   els.exportSettingsBtn.addEventListener("click", () => {
     const json = JSON.stringify(buildExportPayload(), null, 2);
-    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+    // 使用 data URL 避免 Popup 失焦關閉時釋放 blob URL 導致產生 .crdownload
+    const dataUrl = `data:application/json;charset=utf-8,${encodeURIComponent(json)}`;
     const a = document.createElement("a");
-    a.href = url;
+    a.href = dataUrl;
     a.download = "ptt-extension-settings.json";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showStatusMessage("已匯出 ptt-extension-settings.json", "saved");
   });
 
@@ -544,24 +575,39 @@
   els.importFileBtn.addEventListener("click", () => {
     // Windows 擴充功能彈出視窗開啟系統選檔會自動關閉，故切換到獨立分頁進行選檔匯入
     if (!isFullPage && chrome.tabs && chrome.tabs.create) {
-      chrome.tabs.create({ url: chrome.runtime.getURL("popup.html?full=1") });
+      chrome.tabs.create({ url: chrome.runtime.getURL("popup.html?full=1&import=1") });
       return;
     }
     els.importSettingsFile.value = "";
     els.importSettingsFile.click();
   });
 
+  if (els.bannerSelectFileBtn) {
+    els.bannerSelectFileBtn.addEventListener("click", () => {
+      els.importSettingsFile.value = "";
+      els.importSettingsFile.click();
+    });
+  }
+
+  if (els.fileImportBanner) {
+    els.fileImportBanner.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      els.fileImportBanner.classList.add("dragover");
+    });
+    els.fileImportBanner.addEventListener("dragleave", () => {
+      els.fileImportBanner.classList.remove("dragover");
+    });
+    els.fileImportBanner.addEventListener("drop", (e) => {
+      e.preventDefault();
+      els.fileImportBanner.classList.remove("dragover");
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      readAndImportFile(file);
+    });
+  }
+
   els.importSettingsFile.addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      importFromJsonString(String(reader.result || ""));
-    };
-    reader.onerror = () => {
-      showStatusMessage("讀取檔案失敗，請重試", "error");
-    };
-    reader.readAsText(file, "utf-8");
+    readAndImportFile(file);
   });
 
   els.togglePasteImportBtn.addEventListener("click", () => {

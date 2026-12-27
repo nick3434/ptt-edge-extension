@@ -16,6 +16,16 @@
   </header>
 
   <main class="container">
+    <!-- 獨立分頁檔案匯入專用區（從 Popup 點擊「從檔案匯入」時顯示於最上方） -->
+    <section id="fileImportBanner" class="card import-banner hidden">
+      <div class="section-title">從 JSON 檔案匯入設定</div>
+      <p class="hint">點擊下方按鈕選擇設定檔，或直接將 .json 檔案拖曳到此區塊</p>
+      <div class="import-banner-actions">
+        <button type="button" id="bannerSelectFileBtn" class="btn-primary">選擇 JSON 檔案並匯入</button>
+      </div>
+      <p id="bannerImportStatus" class="banner-status"></p>
+    </section>
+
     <!-- 自動開圖與尺寸設定 -->
     <section class="card">
       <div class="card-row">

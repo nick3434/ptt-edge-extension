@@ -407,3 +407,32 @@ body.full-page {
   border-radius: 10px;
   overflow: hidden;
 }
+
+.import-banner {
+  border: 1px dashed #3b9eff;
+  background: #172235;
+}
+
+.import-banner.dragover {
+  border-color: #ffd54f;
+  background: #1f2d45;
+}
+
+.import-banner-actions {
+  margin-top: 10px;
+  display: flex;
+}
+
+.banner-status {
+  margin-top: 8px;
+  font-size: 12px;
+  min-height: 16px;
+}
+
+.banner-status.saved {
+  color: #4ec9b0;
+}
+
+.banner-status.error {
+  color: #f48771;
+}
