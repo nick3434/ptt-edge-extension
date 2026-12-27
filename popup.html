@@ -265,6 +265,35 @@
         </div>
       </div>
     </section>
+
+    <!-- 設定匯出與匯入 -->
+    <section class="card">
+      <label class="section-title">設定匯出與匯入</label>
+      <p class="hint">備份所有設定，方便在其他電腦還原</p>
+
+      <div class="backup-grid">
+        <button type="button" id="exportSettingsBtn" class="btn-secondary">匯出 JSON 檔</button>
+        <button type="button" id="copySettingsBtn" class="btn-secondary">複製設定 JSON</button>
+        <button type="button" id="importFileBtn" class="btn-secondary">從檔案匯入</button>
+        <button type="button" id="togglePasteImportBtn" class="btn-secondary">貼上 JSON 匯入</button>
+      </div>
+
+      <input type="file" id="importSettingsFile" accept=".json,application/json" class="hidden" />
+
+      <div id="pasteImportGroup" class="sub-section hidden">
+        <label class="field-label" for="importJsonText">貼上匯出的 JSON 內容</label>
+        <textarea
+          id="importJsonText"
+          class="textarea-input"
+          rows="4"
+          placeholder='{"settings": { ... }}'
+        ></textarea>
+        <div class="import-actions">
+          <button type="button" id="applyPasteImportBtn" class="btn-primary">套用匯入</button>
+          <button type="button" id="cancelPasteImportBtn" class="btn-secondary">取消</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">

@@ -62,20 +62,39 @@
     pushHoverOpacity: document.getElementById("pushHoverOpacity"),
     pushHoverOpacityValue: document.getElementById("pushHoverOpacityValue"),
     pushHoverPreview: document.getElementById("pushHoverPreview"),
+    exportSettingsBtn: document.getElementById("exportSettingsBtn"),
+    copySettingsBtn: document.getElementById("copySettingsBtn"),
+    importFileBtn: document.getElementById("importFileBtn"),
+    importSettingsFile: document.getElementById("importSettingsFile"),
+    togglePasteImportBtn: document.getElementById("togglePasteImportBtn"),
+    pasteImportGroup: document.getElementById("pasteImportGroup"),
+    importJsonText: document.getElementById("importJsonText"),
+    applyPasteImportBtn: document.getElementById("applyPasteImportBtn"),
+    cancelPasteImportBtn: document.getElementById("cancelPasteImportBtn"),
     statusText: document.getElementById("statusText"),
   };
+
+  const isFullPage = new URLSearchParams(window.location.search).get("full") === "1";
+  if (isFullPage) {
+    document.body.classList.add("full-page");
+  }
 
   let statusTimer = null;
   let saveDebounceTimer = null;
 
-  function showSavedStatus() {
-    els.statusText.textContent = "已儲存並即時套用至 PTT 頁面";
-    els.statusText.classList.add("saved");
+  function showStatusMessage(message, type = "saved") {
+    els.statusText.textContent = message;
+    els.statusText.classList.remove("saved", "error");
+    els.statusText.classList.add(type);
     clearTimeout(statusTimer);
     statusTimer = setTimeout(() => {
       els.statusText.textContent = "設定會自動儲存並即時套用";
-      els.statusText.classList.remove("saved");
-    }, 1500);
+      els.statusText.classList.remove("saved", "error");
+    }, 2500);
+  }
+
+  function showSavedStatus() {
+    showStatusMessage("已儲存並即時套用至 PTT 頁面", "saved");
   }
 
   function hexToRgba(hex, opacityPct) {
@@ -400,5 +419,169 @@
     els.pushHoverOpacity.value = DEFAULT_SETTINGS.pushHoverOpacity;
     updateVisibility();
     saveSettings();
+  });
+
+  // ===== 設定匯出與匯入 =====
+  function buildExportPayload() {
+    return {
+      app: "ptt-edge-extension",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: getCurrentFormSettings(),
+    };
+  }
+
+  function sanitizeImportedSettings(raw) {
+    const source = raw && typeof raw === "object" && raw.settings && typeof raw.settings === "object"
+      ? raw.settings
+      : raw;
+
+    if (!source || typeof source !== "object" || Array.isArray(source)) {
+      throw new Error("格式錯誤：找不到有效的設定物件");
+    }
+
+    const clamp = (val, min, max, fallback) => {
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+    };
+
+    const validHex = (val, fallback) =>
+      typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim()) ? val.trim() : fallback;
+
+    const merged = { ...DEFAULT_SETTINGS };
+
+    if ("autoImage" in source) merged.autoImage = Boolean(source.autoImage);
+    if (["percent", "fit", "original"].includes(source.imageMode)) {
+      merged.imageMode = source.imageMode;
+    }
+    if ("imageMaxWidthPct" in source) {
+      merged.imageMaxWidthPct = clamp(source.imageMaxWidthPct, 10, 100, DEFAULT_SETTINGS.imageMaxWidthPct);
+    }
+    if ("toggleImagesHotkeyEnabled" in source) {
+      merged.toggleImagesHotkeyEnabled = Boolean(source.toggleImagesHotkeyEnabled);
+    }
+    if (typeof source.toggleImagesHotkey === "string" && source.toggleImagesHotkey.trim()) {
+      merged.toggleImagesHotkey = source.toggleImagesHotkey.trim();
+    }
+    if ("showFloor" in source) merged.showFloor = Boolean(source.showFloor);
+    if ("autoUpdatePush" in source) merged.autoUpdatePush = Boolean(source.autoUpdatePush);
+    if ("highlightAuthor" in source) merged.highlightAuthor = Boolean(source.highlightAuthor);
+    if ("authorColor" in source) {
+      merged.authorColor = validHex(source.authorColor, DEFAULT_SETTINGS.authorColor);
+    }
+    if ("sameUserHighlight" in source) merged.sameUserHighlight = Boolean(source.sameUserHighlight);
+    if (["bg-border", "bg-only", "outline"].includes(source.sameUserStyle)) {
+      merged.sameUserStyle = source.sameUserStyle;
+    }
+    if ("sameUserColor" in source) {
+      merged.sameUserColor = validHex(source.sameUserColor, DEFAULT_SETTINGS.sameUserColor);
+    }
+    if ("sameUserOpacity" in source) {
+      merged.sameUserOpacity = clamp(source.sameUserOpacity, 5, 100, DEFAULT_SETTINGS.sameUserOpacity);
+    }
+    if ("pushHoverHighlight" in source) {
+      merged.pushHoverHighlight = Boolean(source.pushHoverHighlight);
+    }
+    if ("pushHoverColor" in source) {
+      merged.pushHoverColor = validHex(source.pushHoverColor, DEFAULT_SETTINGS.pushHoverColor);
+    }
+    if ("pushHoverOpacity" in source) {
+      merged.pushHoverOpacity = clamp(source.pushHoverOpacity, 5, 100, DEFAULT_SETTINGS.pushHoverOpacity);
+    }
+    if (typeof source.fontFamily === "string" && source.fontFamily.trim()) {
+      merged.fontFamily = source.fontFamily.trim();
+    }
+    if (typeof source.customFont === "string") {
+      merged.customFont = source.customFont.trim();
+    }
+
+    return merged;
+  }
+
+  function importFromJsonString(jsonText) {
+    try {
+      const parsed = JSON.parse(jsonText);
+      const sanitized = sanitizeImportedSettings(parsed);
+      chrome.storage.local.set(sanitized, () => {
+        if (chrome.runtime.lastError) {
+          showStatusMessage("匯入儲存失敗，請重試", "error");
+          return;
+        }
+        applySettingsToForm(sanitized);
+        els.pasteImportGroup.classList.add("hidden");
+        els.importJsonText.value = "";
+        showStatusMessage("已成功匯入並套用所有設定！", "saved");
+      });
+    } catch (err) {
+      showStatusMessage(`匯入失敗：${err.message || "JSON 格式不正確"}`, "error");
+    }
+  }
+
+  els.exportSettingsBtn.addEventListener("click", () => {
+    const json = JSON.stringify(buildExportPayload(), null, 2);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ptt-extension-settings.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showStatusMessage("已匯出 ptt-extension-settings.json", "saved");
+  });
+
+  els.copySettingsBtn.addEventListener("click", async () => {
+    const json = JSON.stringify(buildExportPayload(), null, 2);
+    try {
+      await navigator.clipboard.writeText(json);
+      showStatusMessage("已複製設定 JSON 到剪貼簿", "saved");
+    } catch {
+      showStatusMessage("複製失敗，請改用「匯出 JSON 檔」", "error");
+    }
+  });
+
+  els.importFileBtn.addEventListener("click", () => {
+    // Windows 擴充功能彈出視窗開啟系統選檔會自動關閉，故切換到獨立分頁進行選檔匯入
+    if (!isFullPage && chrome.tabs && chrome.tabs.create) {
+      chrome.tabs.create({ url: chrome.runtime.getURL("popup.html?full=1") });
+      return;
+    }
+    els.importSettingsFile.value = "";
+    els.importSettingsFile.click();
+  });
+
+  els.importSettingsFile.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      importFromJsonString(String(reader.result || ""));
+    };
+    reader.onerror = () => {
+      showStatusMessage("讀取檔案失敗，請重試", "error");
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  els.togglePasteImportBtn.addEventListener("click", () => {
+    els.pasteImportGroup.classList.toggle("hidden");
+    if (!els.pasteImportGroup.classList.contains("hidden")) {
+      els.importJsonText.focus();
+    }
+  });
+
+  els.cancelPasteImportBtn.addEventListener("click", () => {
+    els.pasteImportGroup.classList.add("hidden");
+    els.importJsonText.value = "";
+  });
+
+  els.applyPasteImportBtn.addEventListener("click", () => {
+    const text = els.importJsonText.value.trim();
+    if (!text) {
+      showStatusMessage("請先貼上設定 JSON 內容", "error");
+      return;
+    }
+    importFromJsonString(text);
   });
 })();
