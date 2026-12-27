@@ -9,6 +9,10 @@
     autoUpdatePush: true,
     highlightAuthor: true,
     authorColor: "#4da6ff",
+    sameUserHighlight: true,
+    sameUserStyle: "bg-border", // "bg-border" | "bg-only" | "outline"
+    sameUserColor: "#4da6ff",
+    sameUserOpacity: 25,
     pushHoverHighlight: true,
     pushHoverColor: "#ffd54f",
     pushHoverOpacity: 20,
@@ -32,6 +36,9 @@
   let fontStyleEl = null;
   let autoUpdateInitialized = false;
   let mainContentObserverStarted = false;
+  let pushClickHandlerBound = false;
+  let selectedPushUserId = null;
+  let userHighlightBadgeEl = null;
   let cachedAuthorId = undefined;
 
   // ===== 1. 字型設定 =====
@@ -448,6 +455,108 @@
     root.style.setProperty("--ptt-ext-author-color", color);
   }
 
+  // ===== 4.56 點擊推文列凸顯同 ID 所有推文 =====
+  function applySameUserStyle(settings) {
+    const root = document.documentElement;
+    const enabled = Boolean(settings.sameUserHighlight);
+    const style = ["bg-border", "bg-only", "outline"].includes(settings.sameUserStyle)
+      ? settings.sameUserStyle
+      : "bg-border";
+    const color = (settings.sameUserColor || "#4da6ff").trim();
+    const rgba = hexToRgba(color, settings.sameUserOpacity);
+
+    root.classList.toggle("ptt-ext-same-user-enabled", enabled);
+    root.setAttribute("data-ptt-same-user-style", style);
+    root.style.setProperty("--ptt-ext-same-user-color", color);
+    root.style.setProperty("--ptt-ext-same-user-bg", rgba);
+
+    if (!enabled && selectedPushUserId) {
+      selectedPushUserId = null;
+      updateSameUserHighlight();
+    }
+  }
+
+  function updateSameUserHighlight() {
+    const pushes = document.querySelectorAll("#main-content .push");
+    let count = 0;
+
+    pushes.forEach((push) => {
+      const id = (push.querySelector(".push-userid")?.textContent || "").trim();
+      const matched = Boolean(
+        selectedPushUserId && id.toLowerCase() === selectedPushUserId.toLowerCase()
+      );
+      push.classList.toggle("ptt-ext-same-user-highlight", matched);
+      if (matched) count++;
+    });
+
+    if (!selectedPushUserId || count === 0) {
+      if (userHighlightBadgeEl) {
+        userHighlightBadgeEl.remove();
+        userHighlightBadgeEl = null;
+      }
+      return;
+    }
+
+    if (!userHighlightBadgeEl) {
+      userHighlightBadgeEl = document.createElement("div");
+      userHighlightBadgeEl.className = "ptt-ext-user-badge";
+      document.body.appendChild(userHighlightBadgeEl);
+    }
+
+    userHighlightBadgeEl.innerHTML = "";
+    const label = document.createElement("span");
+    label.innerHTML = `凸顯 ID：<strong></strong>（共 ${count} 則）`;
+    label.querySelector("strong").textContent = selectedPushUserId;
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.title = "取消凸顯 (Esc)";
+    closeBtn.textContent = "✕";
+    closeBtn.addEventListener("click", () => {
+      selectedPushUserId = null;
+      updateSameUserHighlight();
+    });
+
+    userHighlightBadgeEl.appendChild(label);
+    userHighlightBadgeEl.appendChild(closeBtn);
+  }
+
+  function bindPushClickHighlight() {
+    if (pushClickHandlerBound) return;
+    const mainContent = document.getElementById("main-content");
+    if (!mainContent) return;
+    pushClickHandlerBound = true;
+
+    mainContent.addEventListener("click", (e) => {
+      if (!currentSettings.sameUserHighlight) return;
+      // 點擊連結或圖片時不觸發凸顯
+      if (e.target.closest("a, img, video, button, input")) return;
+      // 使用者正在反白選取文字時不觸發凸顯
+      const sel = window.getSelection();
+      if (sel && sel.toString().length > 0) return;
+
+      const push = e.target.closest(".push");
+      if (!push) return;
+
+      const id = (push.querySelector(".push-userid")?.textContent || "").trim();
+      if (!id) return;
+
+      if (selectedPushUserId && selectedPushUserId.toLowerCase() === id.toLowerCase()) {
+        selectedPushUserId = null;
+      } else {
+        selectedPushUserId = id;
+      }
+      updateSameUserHighlight();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && selectedPushUserId) {
+        selectedPushUserId = null;
+        updateSameUserHighlight();
+      }
+    });
+  }
+
   // ===== 4.6 預設自動開啟「推文自動更新」 =====
   function initAutoUpdatePush(settings) {
     if (autoUpdateInitialized || !settings.autoUpdatePush) return;
@@ -532,6 +641,7 @@
       if (hasNewPush) {
         addPushFloors();
         markAuthorPushes();
+        updateSameUserHighlight();
         processImages();
       }
     });
@@ -579,8 +689,10 @@
     applyFloorVisibility(currentSettings);
     applyPushHoverHighlight(currentSettings);
     applyAuthorHighlight(currentSettings);
+    applySameUserStyle(currentSettings);
     addPushFloors();
     markAuthorPushes();
+    bindPushClickHighlight();
     processImages();
     addHotArticlesButton();
     initAutoUpdatePush(currentSettings);

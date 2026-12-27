@@ -135,6 +135,59 @@
       </div>
     </section>
 
+    <!-- 點擊推文凸顯同 ID -->
+    <section class="card">
+      <div class="card-row">
+        <div>
+          <label class="section-title" for="sameUserHighlight">點擊凸顯同 ID 推文</label>
+          <p class="hint">點擊推文列時凸顯該 ID 的所有推文</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="sameUserHighlight" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="sameUserOptions" class="sub-section">
+        <label class="field-label" for="sameUserStyle">凸顯樣式</label>
+        <select id="sameUserStyle" class="select-input">
+          <option value="bg-border" selected>底色 + 左側標記線（預設）</option>
+          <option value="bg-only">僅底色</option>
+          <option value="outline">僅外框線</option>
+        </select>
+
+        <div class="color-row" style="margin-top: 10px;">
+          <label class="field-label" for="sameUserColor">凸顯顏色</label>
+          <div class="color-picker-wrap">
+            <input type="color" id="sameUserColor" value="#4da6ff" />
+            <span id="sameUserColorText" class="color-hex">#4DA6FF</span>
+          </div>
+        </div>
+
+        <div id="sameUserOpacityGroup" class="range-group">
+          <div class="range-header">
+            <span class="field-label">底色透明度（不透明度）</span>
+            <span id="sameUserOpacityValue" class="badge">25%</span>
+          </div>
+          <input type="range" id="sameUserOpacity" min="5" max="100" step="5" value="25" />
+          <div class="range-ticks">
+            <span>5%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <div class="hover-preview-wrap">
+          <div id="sameUserPreview" class="hover-preview">
+            <span class="preview-floor">1F</span>
+            <span class="preview-tag">推</span>
+            <span class="preview-id">user</span>
+            <span class="preview-msg">: 點擊凸顯同 ID 樣式預覽</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 推文懸停高亮 -->
     <section class="card">
       <div class="card-row">

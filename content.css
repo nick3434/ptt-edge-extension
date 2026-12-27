@@ -4,6 +4,8 @@
   --ptt-ext-img-max-vw: 80vw;
   --ptt-ext-push-hover-bg: rgba(255, 213, 79, 0.2);
   --ptt-ext-author-color: #4da6ff;
+  --ptt-ext-same-user-bg: rgba(77, 166, 255, 0.24);
+  --ptt-ext-same-user-color: #4da6ff;
 }
 
 /* 修正切換字型後，文章上方「作者 / 標題 / 時間 / 看板」三行文字上下擠壓重疊問題 */
@@ -41,6 +43,65 @@ html.ptt-ext-push-hover #main-content .push:hover {
 /* 推文中文章作者 ID 標色 */
 html.ptt-ext-highlight-author #main-content .push .push-userid.ptt-ext-author-id {
   color: var(--ptt-ext-author-color, #4da6ff) !important;
+}
+
+/* 點擊推文列凸顯同 ID 所有推文 */
+html.ptt-ext-same-user-enabled #main-content .push {
+  cursor: pointer;
+}
+
+html.ptt-ext-same-user-enabled[data-ptt-same-user-style="bg-border"] #main-content .push.ptt-ext-same-user-highlight {
+  background-color: var(--ptt-ext-same-user-bg, rgba(77, 166, 255, 0.24)) !important;
+  box-shadow: inset 3px 0 0 var(--ptt-ext-same-user-color, #4da6ff);
+  border-radius: 3px;
+}
+
+html.ptt-ext-same-user-enabled[data-ptt-same-user-style="bg-only"] #main-content .push.ptt-ext-same-user-highlight {
+  background-color: var(--ptt-ext-same-user-bg, rgba(77, 166, 255, 0.24)) !important;
+  box-shadow: none;
+  border-radius: 3px;
+}
+
+html.ptt-ext-same-user-enabled[data-ptt-same-user-style="outline"] #main-content .push.ptt-ext-same-user-highlight {
+  background-color: transparent !important;
+  box-shadow: inset 0 0 0 1px var(--ptt-ext-same-user-color, #4da6ff);
+  border-radius: 3px;
+}
+
+.ptt-ext-user-badge {
+  position: fixed;
+  right: 18px;
+  bottom: 52px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(20, 26, 38, 0.94);
+  color: #e6eefc;
+  border: 1px solid var(--ptt-ext-same-user-color, #4da6ff);
+  border-radius: 20px;
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.ptt-ext-user-badge strong {
+  color: var(--ptt-ext-same-user-color, #66b8ff);
+}
+
+.ptt-ext-user-badge button {
+  background: transparent;
+  border: none;
+  color: #aab6cc;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.ptt-ext-user-badge button:hover {
+  color: #ffffff;
 }
 
 /* 推文樓層標記 */
