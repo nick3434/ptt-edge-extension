@@ -3,7 +3,7 @@
 
   const DEFAULT_SETTINGS = {
     autoImage: true,
-    imageMode: "fit", // "fit" | "original" | "percent"
+    imageMode: "percent", // "fit" | "original" | "percent"
     imageMaxWidthPct: 80,
     showFloor: true,
     pushHoverHighlight: true,
@@ -77,7 +77,7 @@
     const root = document.documentElement;
     const mode = ["fit", "original", "percent"].includes(settings.imageMode)
       ? settings.imageMode
-      : "fit";
+      : "percent";
     const pct = Math.min(100, Math.max(10, Number(settings.imageMaxWidthPct) || 80));
 
     root.setAttribute("data-ptt-img-mode", mode);

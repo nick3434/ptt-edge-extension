@@ -29,12 +29,12 @@
       <div id="imageOptions" class="sub-section">
         <label class="field-label" for="imageMode">圖片顯示模式</label>
         <select id="imageMode" class="select-input">
+          <option value="percent" selected>最大寬度為目前視窗百分比（預設）</option>
           <option value="fit">符合螢幕寬度</option>
           <option value="original">原始大小</option>
-          <option value="percent">最大寬度為目前視窗百分比</option>
         </select>
 
-        <div id="percentControl" class="range-group hidden">
+        <div id="percentControl" class="range-group">
           <div class="range-header">
             <span class="field-label">最大寬度比例</span>
             <span id="percentValue" class="badge">80%</span>

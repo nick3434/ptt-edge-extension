@@ -53,6 +53,15 @@ html.ptt-ext-hide-floor .ptt-ext-floor {
 }
 
 /* 圖片顯示模式：統一套用到 PTT 原生 .richcontent 與擴充功能展開的圖片 */
+/* 所有模式皆強制保留原始圖片長寬比 (height: auto + max-height: none + object-fit: contain) */
+.richcontent img,
+.ptt-ext-img-wrap img,
+.ptt-ext-img-wrap video {
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain;
+}
+
 /* 模式 1: fit — 符合螢幕/內容區寬度 */
 html[data-ptt-img-mode="fit"] .richcontent,
 html[data-ptt-img-mode="fit"] .ptt-ext-img-wrap {
@@ -63,9 +72,10 @@ html[data-ptt-img-mode="fit"] .ptt-ext-img-wrap {
 html[data-ptt-img-mode="fit"] .richcontent img,
 html[data-ptt-img-mode="fit"] .ptt-ext-img-wrap img,
 html[data-ptt-img-mode="fit"] .ptt-ext-img-wrap video {
-  width: 100%;
-  max-width: 100%;
-  height: auto;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
 }
 
 /* 模式 2: original — 原始大小 */
@@ -78,9 +88,10 @@ html[data-ptt-img-mode="original"] .ptt-ext-img-wrap {
 html[data-ptt-img-mode="original"] .richcontent img,
 html[data-ptt-img-mode="original"] .ptt-ext-img-wrap img,
 html[data-ptt-img-mode="original"] .ptt-ext-img-wrap video {
-  width: auto;
-  max-width: none;
-  height: auto;
+  width: auto !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: none !important;
 }
 
 /* 模式 3: percent — 最大寬度為目前視窗的百分比 */
@@ -93,9 +104,10 @@ html[data-ptt-img-mode="percent"] .ptt-ext-img-wrap {
 html[data-ptt-img-mode="percent"] .richcontent img,
 html[data-ptt-img-mode="percent"] .ptt-ext-img-wrap img,
 html[data-ptt-img-mode="percent"] .ptt-ext-img-wrap video {
-  width: auto;
-  max-width: var(--ptt-ext-img-max-vw, 80vw);
-  height: auto;
+  width: auto !important;
+  max-width: var(--ptt-ext-img-max-vw, 80vw) !important;
+  height: auto !important;
+  max-height: none !important;
 }
 
 /* 爆文按鈕微調 */

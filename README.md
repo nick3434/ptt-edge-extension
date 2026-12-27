@@ -14,10 +14,10 @@
      - meee.com.tw：`i.meee.com.tw` 與無副檔名 `meee.com.tw/<id>`
      - 其他常見圖床：`i.mopix.cc`、`i.ibb.co`、`i.postimg.cc`、`pbs.twimg.com/media/...`、`i.redd.it`、`files.catbox.moe`、`cdn.discordapp.com`、`media.discordapp.net`、`duk.tw`、`upload.cc`、`gyazo.com`、`drive.google.com` 及所有常見直連圖片副檔名（`.jpg` / `.jpeg` / `.png` / `.gif` / `.webp` / `.avif` / `.bmp` / `.svg`）
    - 自動偵測 PTT 原生 `.richcontent` 圖片，避免重複開圖，並統一套用尺寸模式。
-   - **可自訂圖片顯示模式**：
-     - 符合螢幕寬度（預設）
+   - **可自訂圖片顯示模式（所有模式皆保留原始圖片長寬比）**：
+     - 最大寬度為目前視窗寬度的百分比（預設 `80%`，可調 `10%`～`100%`）
+     - 符合螢幕寬度
      - 原始大小
-     - 最大寬度為目前視窗寬度的百分比（`10%`～`100%`）
 
 3. **推文樓層顯示**
    - 在每則下方推文左側自動顯示樓層編號（`1F`、`2F`、`3F`…），可於設定中自由開關。

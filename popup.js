@@ -3,7 +3,7 @@
 
   const DEFAULT_SETTINGS = {
     autoImage: true,
-    imageMode: "fit",
+    imageMode: "percent",
     imageMaxWidthPct: 80,
     showFloor: true,
     pushHoverHighlight: true,
@@ -86,7 +86,7 @@
   // 載入已儲存設定
   chrome.storage.sync.get(DEFAULT_SETTINGS, (items) => {
     els.autoImage.checked = Boolean(items.autoImage);
-    els.imageMode.value = items.imageMode || "fit";
+    els.imageMode.value = items.imageMode || "percent";
     els.imageMaxWidthPct.value = items.imageMaxWidthPct || 80;
     els.percentValue.textContent = `${els.imageMaxWidthPct.value}%`;
     els.fontFamily.value = items.fontFamily || "Microsoft JhengHei";
